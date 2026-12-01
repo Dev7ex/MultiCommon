@@ -15,14 +15,15 @@ public class MultiCommon {
     public static String getMinecraftVersion() {
         final String bukkitVersion = Bukkit.getBukkitVersion();
         final int dash = bukkitVersion.indexOf('-');
-        return bukkitVersion.substring(0, dash);
+        return (dash == -1) ? bukkitVersion : bukkitVersion.substring(0, dash);
     }
 
     /**
      * @return The NMS version of the server (Example: v1_19_R1)
      */
     public static String getMinecraftServerVersion() {
-        return Bukkit.getServer().getClass().getPackage().getName().split("\\.")[3];
+        final String[] packageParts = Bukkit.getServer().getClass().getPackage().getName().split("\\.");
+        return (packageParts.length > 3) ? packageParts[3] : MultiCommon.getMinecraftVersion();
     }
 
     public static boolean isForge() {
