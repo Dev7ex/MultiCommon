@@ -18,8 +18,8 @@ import java.nio.file.StandardCopyOption;
 @Getter(AccessLevel.PUBLIC)
 public class Configuration implements ConfigurationBase {
 
-    private File configurationFile;
-    private FileConfiguration fileConfiguration;
+    private volatile File configurationFile;
+    private volatile FileConfiguration fileConfiguration;
     private final ConfigurationHolder configurationHolder;
 
     /**
@@ -59,7 +59,7 @@ public class Configuration implements ConfigurationBase {
      */
     @Override
     @SneakyThrows
-    public void copyFile() {
+    public synchronized void copyFile() {
         this.configurationFile = new File(this.configurationHolder.getDataDirectory(), this.getFileName());
         if (this.configurationFile.exists()) {
             return;
@@ -84,7 +84,7 @@ public class Configuration implements ConfigurationBase {
      */
     @Override
     @SneakyThrows
-    public void loadFile() {
+    public synchronized void loadFile() {
         try {
             this.fileConfiguration = ConfigurationProvider.getProvider(this.getProvider()).load(this.configurationFile);
         } catch (final RuntimeException exception) {
