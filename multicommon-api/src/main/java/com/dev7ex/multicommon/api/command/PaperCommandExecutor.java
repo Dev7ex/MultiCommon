@@ -48,7 +48,11 @@ public class PaperCommandExecutor implements CommandExecutor {
                 .map(PaperCommandArgument::new)
                 .toArray(PaperCommandArgument[]::new);
 
-        if (Bukkit.isPrimaryThread()) {
+        final boolean onOwningThread = PaperCommandExecutor.FOLIA
+                ? FoliaCommandScheduler.isOwningThread(commandSender)
+                : Bukkit.isPrimaryThread();
+
+        if (onOwningThread) {
             this.paperCommand.execute(commandSender, commandArguments);
             return true;
         }
@@ -58,7 +62,7 @@ public class PaperCommandExecutor implements CommandExecutor {
         final Runnable task = () -> this.paperCommand.execute(commandSender, commandArguments);
 
         if (PaperCommandExecutor.FOLIA) {
-            FoliaCommandScheduler.execute(this.paperCommand.getPlugin(), task);
+            FoliaCommandScheduler.execute(this.paperCommand.getPlugin(), commandSender, task);
             return true;
         }
         Bukkit.getScheduler().runTask(this.paperCommand.getPlugin(), task);
