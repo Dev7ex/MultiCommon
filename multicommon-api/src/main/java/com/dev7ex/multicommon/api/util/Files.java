@@ -1,5 +1,7 @@
 package com.dev7ex.multicommon.api.util;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.io.File;
 import java.util.Arrays;
 import java.util.List;
@@ -64,27 +66,6 @@ public final class Files {
         return Arrays.stream(Objects.requireNonNull(file.listFiles(File::isDirectory)))
                 .map(File::getName)
                 .collect(Collectors.toList());
-    }
-
-    /**
-     * Moves a file to the specified target location.
-     * Attempts an atomic move first and falls back to a regular move
-     * if atomic moves are not supported by the file system.
-     * Replaces the target file if it already exists.
-     *
-     * @param source The source file to move
-     * @param target The target file
-     * @throws IOException If an I/O error occurs while moving the file
-     * @author MGG
-     * @since 22.11.2026
-     */
-    public static void moveFile(@NotNull final File source, @NotNull final File target) throws IOException {
-        try {
-            Files.move(source.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-
-        } catch (final AtomicMoveNotSupportedException exception) {
-            Files.move(source.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
-        }
     }
 
 }
