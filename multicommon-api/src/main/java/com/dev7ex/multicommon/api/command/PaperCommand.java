@@ -10,6 +10,7 @@ import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.reflect.Field;
 import java.util.*;
 
 /**
@@ -25,13 +26,13 @@ public abstract class PaperCommand {
     protected final AdvancedPlugin plugin;
     private final Map<String, PaperCommand> subCommands = new HashMap<>();
 
-    public PaperCommand(@NotNull final AdvancedPlugin plugin) {
+    protected PaperCommand(@NotNull final AdvancedPlugin plugin) {
         this.plugin = Objects.requireNonNull(plugin, "Plugin cannot be null.");
     }
 
     public abstract void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments);
 
-    public void registerSubCommand(@NotNull final PaperCommand subCommand) {
+    public void registerSubCommand(@NotNull final PaperCommand subCommand)  {
         Objects.requireNonNull(subCommand, "Subcommand cannot be null.");
 
         this.subCommands.put(subCommand.getName().toLowerCase(Locale.ROOT), subCommand);
@@ -56,12 +57,11 @@ public abstract class PaperCommand {
         return Optional.ofNullable(this.subCommands.get(name.toLowerCase(Locale.ROOT)));
     }
 
-    @Nullable
-    public PaperCommand findSubCommand(@NotNull final Class<? extends PaperCommand> commandClass) {
+    public <T extends PaperCommand> @NotNull Optional<T> findSubCommand(@NotNull final Class<T> commandClass) {
         return this.subCommands.values().stream()
                 .filter(command -> command.getClass() == commandClass)
-                .findFirst()
-                .orElse(null);
+                .map(commandClass::cast)
+                .findFirst();
     }
 
     @SuppressWarnings("unchecked")
@@ -71,6 +71,10 @@ public abstract class PaperCommand {
         }
 
         return (T) ((ConfigurablePlugin) this.plugin).getConfiguration();
+    }
+
+    public boolean canExecute(@NotNull final CommandSender commandSender, @NotNull final PaperCommand command) {
+        return !command.hasPermission() || commandSender.hasPermission(command.getPermission());
     }
 
     @NotNull
