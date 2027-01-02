@@ -3,6 +3,7 @@ package com.dev7ex.multicommon.api.plugin.configuration;
 
 import com.dev7ex.multicommon.api.configuration.Configuration;
 import com.dev7ex.multicommon.api.configuration.ConfigurationHolder;
+import com.dev7ex.multicommon.api.configuration.FileConfiguration;
 import com.dev7ex.multicommon.api.text.TextFormatter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
@@ -108,13 +109,18 @@ public abstract class DefaultPluginConfiguration extends Configuration implement
             return value.isEmpty() ? null : ClickEvent.suggestCommand(value);
         }
 
-        if (!(clickObject instanceof Map<?, ?>)) {
+        final Object actionObject;
+        final Object valueObject;
+
+        if (clickObject instanceof final FileConfiguration section) {
+            actionObject = section.get("action");
+            valueObject = section.get("text");
+        } else if (clickObject instanceof final Map<?, ?> map) {
+            actionObject = map.get("action");
+            valueObject = map.get("text");
+        } else {
             return null;
         }
-
-        final Map<?, ?> clickMap = (Map<?, ?>) clickObject;
-        final Object actionObject = clickMap.get("action");
-        final Object valueObject = clickMap.get("text");
 
         if (!(actionObject instanceof String) || !(valueObject instanceof String)) {
             return null;
@@ -128,8 +134,15 @@ public abstract class DefaultPluginConfiguration extends Configuration implement
         }
 
         try {
-            final ClickEvent.Action action = ClickEvent.Action.valueOf(actionName.toUpperCase(Locale.ROOT));
-            return ClickEvent.clickEvent(action, value);
+            return switch (actionName.toUpperCase(Locale.ROOT)) {
+                case "RUN_COMMAND" -> ClickEvent.runCommand(value);
+                case "SUGGEST_COMMAND" -> ClickEvent.suggestCommand(value);
+                case "OPEN_URL" -> ClickEvent.openUrl(value);
+                case "OPEN_FILE" -> ClickEvent.openFile(value);
+                case "COPY_TO_CLIPBOARD" -> ClickEvent.copyToClipboard(value);
+                case "CHANGE_PAGE" -> ClickEvent.changePage(Integer.parseInt(value));
+                default -> null;
+            };
         } catch (final IllegalArgumentException exception) {
             return null;
         }
